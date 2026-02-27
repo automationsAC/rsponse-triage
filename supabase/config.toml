@@ -1,0 +1,91 @@
+project_id = "ggrrekgtbfwcovllbovl"
+
+[functions.delete-untracked-replies]
+verify_jwt = true
+
+[functions.resend-lead-flow-webhooks]
+verify_jwt = true
+
+[functions.resend-single-webhook]
+verify_jwt = true
+
+[functions.get-filtered-replies]
+verify_jwt = true
+
+[functions.sync-instantly-replies]
+verify_jwt = true
+
+[functions.sync-campaign-leads]
+verify_jwt = false
+
+[functions.process-sync-jobs]
+verify_jwt = false
+
+[functions.fetch-instantly-campaigns]
+verify_jwt = true
+
+[functions.fetch-instantly-sending-accounts]
+verify_jwt = true
+
+[functions.send-rejection-email]
+verify_jwt = true
+
+[functions.handle-reply]
+verify_jwt = true
+
+[functions.translate-to-english]
+verify_jwt = true
+
+[functions.enrich-reply-data]
+verify_jwt = true
+
+[functions.forward-email]
+verify_jwt = true
+
+[functions.send-team-invitation]
+verify_jwt = true
+
+[functions.extract-contact-info]
+verify_jwt = true
+
+[functions.add-to-blocklist]
+verify_jwt = true
+
+[functions.classify-property-type]
+verify_jwt = true
+
+[functions.bulk-re-enrich-replies]
+verify_jwt = true
+
+[functions.sales-assignment-callback]
+verify_jwt = false
+
+[functions.repair-broken-replies]
+verify_jwt = true
+
+[functions.get-funnel-metrics]
+verify_jwt = true
+
+[functions.import-csv-tracking]
+verify_jwt = true
+
+[functions.backfill-property-lookup]
+verify_jwt = false
+
+[functions.cleanup-junk-properties]
+verify_jwt = true
+
+[functions.send-lead-flow-webhook]
+verify_jwt = true
+
+[functions.backfill-reply-countries]
+verify_jwt = true
+
+[functions.enrich-lead-candidates]
+verify_jwt = true
+
+[functions.accept-lead-candidate]
+verify_jwt = true
+
+[functions.check-hubspot-duplicate]
+verify_jwt = true

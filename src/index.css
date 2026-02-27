@@ -1,0 +1,199 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* AlohaCamp color palette - greens, whites, and natural tones */
+    --background: 60 33% 98%; /* Aloha White */
+    --foreground: 139 28% 27%; /* Dark Green #1 */
+
+    --card: 60 33% 98%; /* Aloha White */
+    --card-foreground: 139 28% 27%; /* Dark Green #1 */
+
+    --popover: 60 33% 98%; /* Aloha White */
+    --popover-foreground: 139 28% 27%; /* Dark Green #1 */
+
+    /* Aloha Green primary */
+    --primary: 133 38% 49%; /* Aloha Green #50A964 */
+    --primary-foreground: 60 33% 98%; /* Aloha White */
+    --primary-hover: 133 38% 42%;
+
+    /* Success using Aloha Green */
+    --success: 133 38% 49%; /* Aloha Green */
+    --success-foreground: 60 33% 98%;
+    --success-hover: 133 38% 42%;
+
+    /* Warm amber for highlights */
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    /* Clean red for destructive */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Subtle greens and greys */
+    --secondary: 91 77% 92%; /* Green #2 light */
+    --secondary-foreground: 139 28% 27%; /* Dark Green #1 */
+
+    --muted: 20 30% 97%; /* Aloha Grey */
+    --muted-foreground: 139 33% 33%; /* Dark Green #2 */
+
+    --accent: 90 82% 87%; /* Green #3 */
+    --accent-foreground: 139 28% 27%; /* Dark Green #1 */
+
+    --border: 91 77% 92%; /* Green #2 light */
+    --input: 91 77% 92%; /* Green #2 light */
+    --ring: 133 38% 49%; /* Aloha Green */
+
+    --radius: 0.5rem;
+
+    /* Chart colors - vibrant and distinct */
+    --chart-1: 133 38% 49%; /* Aloha Green */
+    --chart-2: 217 91% 60%; /* Blue */
+    --chart-3: 271 91% 65%; /* Purple */
+    --chart-4: 0 84% 60%; /* Red */
+    --chart-5: 38 92% 50%; /* Orange */
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(133 38% 49%), hsl(133 38% 60%));
+    --gradient-success: linear-gradient(135deg, hsl(133 38% 49%), hsl(102 82% 82%));
+    --gradient-subtle: linear-gradient(180deg, hsl(60 33% 98%), hsl(91 77% 92%));
+    --gradient-danger: linear-gradient(135deg, hsl(0 84% 60%), hsl(0 84% 70%));
+    --gradient-warning: linear-gradient(135deg, hsl(38 92% 50%), hsl(38 92% 60%));
+    --gradient-info: linear-gradient(135deg, hsl(217 91% 60%), hsl(217 91% 70%));
+    --gradient-muted: linear-gradient(135deg, hsl(20 30% 97%), hsl(91 77% 92%));
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    --shadow-elegant: 0 10px 30px -10px hsl(133 38% 49% / 0.3);
+
+    /* Sidebar */
+    --sidebar-background: 139 28% 27%; /* Dark Green #1 */
+    --sidebar-foreground: 60 33% 98%; /* Aloha White */
+    --sidebar-primary: 133 38% 49%; /* Aloha Green */
+    --sidebar-primary-foreground: 60 33% 98%;
+    --sidebar-accent: 139 33% 33%; /* Dark Green #2 */
+    --sidebar-accent-foreground: 60 33% 98%;
+    --sidebar-border: 139 33% 35%;
+    --sidebar-ring: 133 38% 49%;
+  }
+
+  .dark {
+    --background: 139 28% 27%; /* Dark Green #1 */
+    --foreground: 60 33% 98%; /* Aloha White */
+
+    --card: 139 33% 33%; /* Dark Green #2 */
+    --card-foreground: 60 33% 98%; /* Aloha White */
+
+    --popover: 139 33% 33%; /* Dark Green #2 */
+    --popover-foreground: 60 33% 98%; /* Aloha White */
+
+    --primary: 133 38% 49%; /* Aloha Green */
+    --primary-foreground: 60 33% 98%; /* Aloha White */
+    --primary-hover: 133 38% 42%;
+
+    --success: 133 38% 49%; /* Aloha Green */
+    --success-foreground: 60 33% 98%;
+    --success-hover: 133 38% 42%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --secondary: 139 33% 35%;
+    --secondary-foreground: 60 33% 98%;
+
+    --muted: 139 33% 35%;
+    --muted-foreground: 90 82% 87%; /* Green #3 */
+
+    --accent: 139 33% 40%;
+    --accent-foreground: 133 38% 49%; /* Aloha Green */
+
+    --border: 139 33% 40%;
+    --input: 139 33% 40%;
+    --ring: 133 38% 49%; /* Aloha Green */
+
+    /* Chart colors - vibrant and distinct */
+    --chart-1: 133 38% 49%; /* Aloha Green */
+    --chart-2: 217 91% 60%; /* Blue */
+    --chart-3: 271 91% 65%; /* Purple */
+    --chart-4: 0 84% 60%; /* Red */
+    --chart-5: 38 92% 50%; /* Orange */
+
+    --gradient-primary: linear-gradient(135deg, hsl(133 38% 49%), hsl(133 38% 60%));
+    --gradient-success: linear-gradient(135deg, hsl(133 38% 49%), hsl(102 82% 82%));
+    --gradient-subtle: linear-gradient(180deg, hsl(139 28% 27%), hsl(139 33% 33%));
+    --gradient-danger: linear-gradient(135deg, hsl(0 84% 60%), hsl(0 84% 70%));
+    --gradient-warning: linear-gradient(135deg, hsl(38 92% 50%), hsl(38 92% 60%));
+    --gradient-info: linear-gradient(135deg, hsl(217 91% 60%), hsl(217 91% 70%));
+    --gradient-muted: linear-gradient(135deg, hsl(139 33% 35%), hsl(139 33% 40%));
+
+    --shadow-elegant: 0 10px 30px -10px hsl(133 38% 49% / 0.5);
+
+    --sidebar-background: 139 28% 24%; /* Darker green */
+    --sidebar-foreground: 60 33% 98%; /* Aloha White */
+    --sidebar-primary: 133 38% 49%; /* Aloha Green */
+    --sidebar-primary-foreground: 60 33% 98%;
+    --sidebar-accent: 139 33% 33%; /* Dark Green #2 */
+    --sidebar-accent-foreground: 60 33% 98%;
+    --sidebar-border: 139 33% 40%;
+    --sidebar-ring: 133 38% 49%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+}
+
+@layer utilities {
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+  
+  .gradient-success {
+    background: var(--gradient-success);
+  }
+  
+  .gradient-subtle {
+    background: var(--gradient-subtle);
+  }
+
+  .gradient-danger {
+    background: var(--gradient-danger);
+  }
+
+  .gradient-warning {
+    background: var(--gradient-warning);
+  }
+
+  .gradient-info {
+    background: var(--gradient-info);
+  }
+
+  .gradient-muted {
+    background: var(--gradient-muted);
+  }
+
+  .shadow-elegant {
+    box-shadow: var(--shadow-elegant);
+  }
+}
