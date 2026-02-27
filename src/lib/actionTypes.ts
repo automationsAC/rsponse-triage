@@ -18,10 +18,11 @@ export const ACTION_TYPES = {
   // Sales rep assigned via lead flow automation
   SALES_REP_ASSIGNED: 'sales_rep_assigned',
   
-  // Lead Flow Webhook tracking
-  LEAD_FLOW_WEBHOOK_SENT: 'lead_flow_webhook_sent',
-  LEAD_FLOW_WEBHOOK_FAILED: 'lead_flow_webhook_failed',
-  LEAD_FLOW_WEBHOOK_RESENT: 'lead_flow_webhook_resent',
+  // CRM integration tracking
+  LEAD_SENT_TO_CRM: 'lead_sent_to_crm',
+  CRM_WEBHOOK_FAILED: 'crm_webhook_failed',
+  PROPERTY_CREATION_SENT: 'property_creation_sent',
+  PROPERTY_CREATION_FAILED: 'property_creation_failed',
   
   // Property and pipeline tracking
   PROPERTY_CREATED: 'property_created',

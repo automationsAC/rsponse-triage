@@ -2,17 +2,10 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Inbox,
-  Table2,
-  Building2,
   Users,
   UserCog,
-  Mail,
   FileText,
   Settings,
-  TrendingUp,
-  FileCheck2,
-  AlertTriangle,
-  ClipboardCheck,
 } from "lucide-react";
 import {
   Sidebar,
@@ -29,16 +22,9 @@ import {
 const menuItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Inbox", url: "/", icon: Inbox },
-  { title: "Lead Candidates", url: "/lead-candidates", icon: FileCheck2 },
-  { title: "Handled Leads", url: "/handled-leads", icon: Table2 },
-  { title: "Properties", url: "/properties", icon: Building2 },
-  { title: "Sales Funnel", url: "/funnel", icon: TrendingUp },
   { title: "Team", url: "/team", icon: Users },
   { title: "Sales Reps", url: "/sales-reps", icon: UserCog },
-  { title: "Sending Accounts", url: "/sending-accounts", icon: Mail },
   { title: "Audit Log", url: "/audit-log", icon: FileText },
-  { title: "Webhook Errors", url: "/webhook-errors", icon: AlertTriangle },
-  { title: "Quality Check", url: "/quality-check", icon: ClipboardCheck },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 

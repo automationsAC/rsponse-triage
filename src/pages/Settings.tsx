@@ -13,11 +13,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2, CheckCircle2, RefreshCw, AlertTriangle, Wrench, Search } from "lucide-react";
-import { CSVImportTab } from "@/components/settings/CSVImportTab";
 import { OrganizationTab } from "@/components/settings/OrganizationTab";
 import { APIKeysTab } from "@/components/settings/APIKeysTab";
-import { WebhookTab } from "@/components/settings/WebhookTab";
-import { SupplementaryLeadDataTab } from "@/components/settings/SupplementaryLeadDataTab";
 import type { User } from "@supabase/supabase-js";
 
 interface Campaign {
@@ -397,10 +394,7 @@ const Settings = () => {
         <Tabs defaultValue="general" className="space-y-6">
           <TabsList className="flex-wrap">
             <TabsTrigger value="general">General</TabsTrigger>
-            {isAdmin && <TabsTrigger value="webhooks">Webhooks</TabsTrigger>}
             {isAdmin && <TabsTrigger value="api-keys">API Keys</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="csv-import">CSV Import</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="supplementary-leads">Supplementary Leads</TabsTrigger>}
             {isAdmin && <TabsTrigger value="system">System</TabsTrigger>}
             {isAdmin && <TabsTrigger value="repair">Repair Tools</TabsTrigger>}
           </TabsList>
@@ -419,12 +413,6 @@ const Settings = () => {
               setEnableRejectionEmails={setEnableRejectionEmails}
             />
           </TabsContent>
-
-          {isAdmin && (
-            <TabsContent value="webhooks" className="space-y-6">
-              <WebhookTab user={user} />
-            </TabsContent>
-          )}
 
           {isAdmin && (
             <TabsContent value="api-keys" className="space-y-6">
@@ -488,18 +476,6 @@ const Settings = () => {
                   </div>
                 </CardContent>
               </Card>
-            </TabsContent>
-          )}
-
-          {isAdmin && (
-            <TabsContent value="csv-import" className="space-y-6">
-              <CSVImportTab />
-            </TabsContent>
-          )}
-
-          {isAdmin && (
-            <TabsContent value="supplementary-leads" className="space-y-6">
-              <SupplementaryLeadDataTab organizationId={organizationId} />
             </TabsContent>
           )}
 
