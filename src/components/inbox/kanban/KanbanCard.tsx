@@ -1,11 +1,10 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Mail, Building2, MessageCircle, Clock, Send, Loader2, AlertTriangle } from "lucide-react";
+import { Mail, MessageCircle, Clock, AlertTriangle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Reply } from "@/hooks/useInboxData";
 
@@ -15,7 +14,6 @@ interface KanbanCardProps {
   userId?: string;
   isCompact?: boolean;
   isAdmin?: boolean;
-  onResendWebhook?: (replyId: string) => Promise<void>;
 }
 
 // Helper to extract booking URL from email body
@@ -27,8 +25,7 @@ function extractBookingUrlFromBody(body: string | null | undefined): string | nu
   return match ? match[0] : null;
 }
 
-export const KanbanCard = ({ reply, onClick, userId, isCompact = false, isAdmin = false, onResendWebhook }: KanbanCardProps) => {
-  const [isSendingWebhook, setIsSendingWebhook] = useState(false);
+export const KanbanCard = ({ reply, onClick, userId, isCompact = false, isAdmin = false }: KanbanCardProps) => {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: reply.id,
   });
@@ -43,7 +40,7 @@ export const KanbanCard = ({ reply, onClick, userId, isCompact = false, isAdmin 
   const propertyName = reply.property_name || reply.instantly_data?.enriched?.property_name;
   const timeAgo = formatDistanceToNow(new Date(reply.email_timestamp || reply.created_at), { addSuffix: true });
 
-  // Check for missing required data (only for assigned status where webhook is needed)
+  // Check for missing required data (only for assigned status where CRM sync is needed)
   const missingDataWarnings = useMemo(() => {
     if (reply.status !== 'assigned' && reply.status !== 'sent_to_sales') return [];
 
@@ -167,36 +164,6 @@ export const KanbanCard = ({ reply, onClick, userId, isCompact = false, isAdmin 
                       ))}
                     </ul>
                   </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            )}
-            {isAdmin && (reply.status === 'assigned' || reply.status === 'sent_to_sales') && onResendWebhook && (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6 text-purple-600 hover:text-purple-700 hover:bg-purple-100"
-                      disabled={isSendingWebhook}
-                      onClick={async (e) => {
-                        e.stopPropagation();
-                        setIsSendingWebhook(true);
-                        try {
-                          await onResendWebhook(reply.id);
-                        } finally {
-                          setIsSendingWebhook(false);
-                        }
-                      }}
-                    >
-                      {isSendingWebhook ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Send className="h-3.5 w-3.5" />
-                      )}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>Send Webhook Now</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
             )}

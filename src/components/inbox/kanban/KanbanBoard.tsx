@@ -159,85 +159,6 @@ export const KanbanBoard = ({ replies, user, onRefresh, onHandleThis, onHandleTh
     }
   };
 
-  const handleResendWebhook = async (replyId: string) => {
-    try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const { error } = await supabase.functions.invoke('resend-single-webhook', {
-        body: { replyId, actionType: 'handle_this' },
-        headers: {
-          Authorization: `Bearer ${sessionData.session?.access_token}`,
-        },
-      });
-
-      if (error) throw error;
-      toast.success('Webhook sent successfully');
-      onRefresh();
-    } catch (error) {
-      console.error('Error sending webhook:', error);
-      toast.error('Failed to send webhook');
-    }
-  };
-
-  const handleBulkResendWebhooksForColumn = async (
-    columnId: string,
-    onProgress?: (current: number, total: number, status: 'sending' | 'success' | 'error', propertyName?: string) => void
-  ) => {
-    const columnReplies = groupedReplies[columnId] || [];
-    if (columnReplies.length === 0) return;
-
-    const total = columnReplies.length;
-    
-    try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      let successCount = 0;
-      let failCount = 0;
-
-      for (let i = 0; i < columnReplies.length; i++) {
-        const reply = columnReplies[i];
-        const propertyName = reply.property_name || reply.lead_name || 'Unknown';
-        
-        // Notify progress - sending
-        onProgress?.(i + 1, total, 'sending', propertyName);
-        
-        try {
-          const { error } = await supabase.functions.invoke('resend-single-webhook', {
-            body: { replyId: reply.id, actionType: 'handle_this' },
-            headers: {
-              Authorization: `Bearer ${sessionData.session?.access_token}`,
-            },
-          });
-          
-          if (error) throw error;
-          successCount++;
-          
-          // Notify progress - success
-          onProgress?.(i + 1, total, 'success', propertyName);
-          
-        } catch (err) {
-          failCount++;
-          // Notify progress - error
-          onProgress?.(i + 1, total, 'error', propertyName);
-          console.error(`Failed to send webhook for ${reply.id}:`, err);
-        }
-        
-        // Wait 3 seconds before next webhook (except for the last one)
-        if (i < columnReplies.length - 1) {
-          await new Promise(resolve => setTimeout(resolve, 3000));
-        }
-      }
-
-      if (failCount === 0) {
-        toast.success(`Successfully sent ${successCount} webhooks`);
-      } else {
-        toast.warning(`Sent ${successCount} webhooks, ${failCount} failed`);
-      }
-      onRefresh();
-    } catch (error) {
-      console.error('Error in bulk webhook send:', error);
-      toast.error('Failed to send webhooks');
-    }
-  };
-
   const handleDragStart = (event: DragStartEvent) => {
     const reply = replies.find(r => r.id === event.active.id);
     setActiveReply(reply || null);
@@ -324,8 +245,6 @@ export const KanbanBoard = ({ replies, user, onRefresh, onHandleThis, onHandleTh
                 isCompact={effectiveWidth < 250 || isMobile}
                 isMobile={isMobile}
                 isAdmin={isAdmin}
-                onResendWebhook={(column.id === 'assigned' || column.id === 'sent_to_sales') ? handleResendWebhook : undefined}
-                onBulkResendWebhooks={(column.id === 'assigned' || column.id === 'sent_to_sales') ? (onProgress) => handleBulkResendWebhooksForColumn(column.id, onProgress) : undefined}
                 onWidthChange={isMobile ? undefined : (newWidth) => handleColumnWidthChange(column.id, newWidth)}
               />
             );
@@ -356,7 +275,6 @@ export const KanbanBoard = ({ replies, user, onRefresh, onHandleThis, onHandleTh
         onSendToSales={onSendToSales}
         onSkip={onSkip}
         userId={user?.id}
-        userEmail={user?.email}
         isAdmin={isAdmin}
       />
     </>

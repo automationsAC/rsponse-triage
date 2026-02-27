@@ -10,20 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import PropertyInfo from "../PropertyInfo";
 import { EditContactDialog } from "../EditContactDialog";
 import { RejectPropertyDialog } from "../RejectPropertyDialog";
 import { BlocklistDialog } from "../BlocklistDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { useQuery } from "@tanstack/react-query";
 import {
   ExternalLink,
   RefreshCw,
@@ -36,13 +28,9 @@ import {
   Building2,
   Calendar,
   Loader2,
-  UserCog,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Reply } from "@/hooks/useInboxData";
-
-// Email allowed to use the "resend as" feature
-const ALLOWED_RESEND_AS_EMAIL = 'm.tuszynski@alohacamp.com';
 
 interface KanbanCardDialogProps {
   reply: Reply | null;
@@ -54,7 +42,6 @@ interface KanbanCardDialogProps {
   onSendToSales: (replyId: string) => void;
   onSkip: (replyId: string) => void;
   userId?: string;
-  userEmail?: string;
   isAdmin?: boolean;
 }
 
@@ -68,7 +55,6 @@ export const KanbanCardDialog = ({
   onSendToSales,
   onSkip,
   userId,
-  userEmail,
   isAdmin = false,
 }: KanbanCardDialogProps) => {
   const [enrichedReply, setEnrichedReply] = useState<any>(null);
@@ -81,37 +67,6 @@ export const KanbanCardDialog = ({
   const [rejectLanguage, setRejectLanguage] = useState<"pl" | "de" | "es">("pl");
   const [translatedReply, setTranslatedReply] = useState<string>("");
   const [isTranslating, setIsTranslating] = useState(false);
-  const [isResending, setIsResending] = useState(false);
-  const [selectedAnalystId, setSelectedAnalystId] = useState<string>("original");
-
-  // Check if current user can use "resend as" feature
-  const canResendAs = userEmail === ALLOWED_RESEND_AS_EMAIL;
-
-  // Fetch analysts for the dropdown (only if user can resend as)
-  const { data: analysts = [] } = useQuery({
-    queryKey: ['analysts-for-resend'],
-    queryFn: async () => {
-      // Get admin user IDs to exclude
-      const { data: adminRoles } = await supabase
-        .from('user_roles')
-        .select('user_id')
-        .eq('role', 'admin');
-      
-      const adminIds = adminRoles?.map(r => r.user_id) || [];
-
-      // Get all non-admin profiles
-      const { data: profiles, error } = await supabase
-        .from('profiles')
-        .select('id, full_name, email')
-        .order('full_name');
-      
-      if (error) throw error;
-      
-      // Filter out admins
-      return profiles?.filter(p => !adminIds.includes(p.id)) || [];
-    },
-    enabled: canResendAs && open,
-  });
 
   // Auto-enrich reply data when opened
   const enrichReplyData = async (replyToEnrich: Reply) => {
@@ -425,120 +380,6 @@ export const KanbanCardDialog = ({
               <Send className="h-4 w-4 mr-2" />
               Send to Sales
             </Button>
-            {/* Send Webhook Now button for assigned replies that missed webhook */}
-            {isAdmin && enrichedReply.status === 'assigned' && (
-              <Button 
-                onClick={async () => {
-                  setIsResending(true);
-                  try {
-                    const session = await supabase.auth.getSession();
-                    const { data, error } = await supabase.functions.invoke('resend-single-webhook', {
-                      body: { 
-                        replyId: enrichedReply.id,
-                        actionType: 'handle_this'
-                      },
-                      headers: {
-                        Authorization: `Bearer ${session.data.session?.access_token}`,
-                      },
-                    });
-                    
-                    if (error) throw error;
-                    toast.success('Webhook sent successfully');
-                    onRefresh();
-                  } catch (error) {
-                    console.error('Error sending webhook:', error);
-                    toast.error('Failed to send webhook');
-                  } finally {
-                    setIsResending(false);
-                  }
-                }} 
-                disabled={isResending}
-                className="bg-purple-600 hover:bg-purple-700"
-              >
-                {isResending ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    <Send className="h-4 w-4 mr-2" />
-                    Send Webhook Now (Admin)
-                  </>
-                )}
-              </Button>
-            )}
-            {/* Resend button for sent_to_sales replies */}
-            {isAdmin && enrichedReply.status === 'sent_to_sales' && (
-              <div className="flex items-center gap-2">
-                {canResendAs && (
-                  <Select value={selectedAnalystId} onValueChange={setSelectedAnalystId}>
-                    <SelectTrigger className="w-[180px]">
-                      <UserCog className="h-4 w-4 mr-2" />
-                      <SelectValue placeholder="Original analyst" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="original">Original analyst</SelectItem>
-                      {analysts.map((analyst) => (
-                        <SelectItem key={analyst.id} value={analyst.id}>
-                          {analyst.full_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-                <Button 
-                  onClick={async () => {
-                    setIsResending(true);
-                    try {
-                      const session = await supabase.auth.getSession();
-                      const body: { replyId: string; overrideAnalystId?: string } = { 
-                        replyId: enrichedReply.id 
-                      };
-                      
-                      // Only add override if not "original" and user is allowed
-                      if (canResendAs && selectedAnalystId !== "original") {
-                        body.overrideAnalystId = selectedAnalystId;
-                      }
-                      
-                      const { data, error } = await supabase.functions.invoke('resend-single-webhook', {
-                        body,
-                        headers: {
-                          Authorization: `Bearer ${session.data.session?.access_token}`,
-                        },
-                      });
-                      
-                      if (error) throw error;
-                      
-                      const analystName = data?.overrideAnalyst?.name;
-                      toast.success(analystName 
-                        ? `Webhook resent as ${analystName}` 
-                        : 'Webhook resent successfully');
-                      onRefresh();
-                    } catch (error) {
-                      console.error('Error resending webhook:', error);
-                      toast.error('Failed to resend webhook');
-                    } finally {
-                      setIsResending(false);
-                    }
-                  }} 
-                  disabled={isResending}
-                  className="bg-amber-600 hover:bg-amber-700"
-                >
-                  {isResending ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Resending...
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4 mr-2" />
-                      Resend to Sales (Admin)
-                    </>
-                  )}
-                </Button>
-              </div>
-            )}
             <Button variant="outline" onClick={() => { onSkip(enrichedReply.id); onClose(); }}>
               <SkipForward className="h-4 w-4 mr-2" />
               Skip

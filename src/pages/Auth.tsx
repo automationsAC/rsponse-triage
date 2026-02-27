@@ -54,10 +54,10 @@ const Auth = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold gradient-primary bg-clip-text text-transparent mb-2">
-            LeadFlow
+            Triage
           </h1>
           <p className="text-muted-foreground">
-            Manage your cold outreach replies with ease
+            Triage your cold outreach replies
           </p>
         </div>
 

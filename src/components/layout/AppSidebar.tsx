@@ -40,7 +40,7 @@ export function AppSidebar() {
       <SidebarContent>
         <div className="p-6">
           <h1 className={`font-bold text-sidebar-primary-foreground transition-all ${isCollapsed ? "text-lg" : "text-2xl"}`}>
-            {isCollapsed ? "LF" : "LeadFlow"}
+            {isCollapsed ? "T" : "Triage"}
           </h1>
         </div>
 

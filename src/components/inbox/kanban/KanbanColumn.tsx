@@ -3,23 +3,8 @@ import { useDroppable } from "@dnd-kit/core";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { KanbanCard } from "./KanbanCard";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { Send, Loader2, GripVertical, CheckCircle2, XCircle } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { GripVertical } from "lucide-react";
 import { Reply } from "@/hooks/useInboxData";
-
-interface BulkSendProgress {
-  current: number;
-  total: number;
-  status: 'sending' | 'success' | 'error';
-  propertyName?: string;
-}
 
 interface KanbanColumnProps {
   id: string;
@@ -34,8 +19,6 @@ interface KanbanColumnProps {
   isCompact?: boolean;
   isMobile?: boolean;
   isAdmin?: boolean;
-  onResendWebhook?: (replyId: string) => Promise<void>;
-  onBulkResendWebhooks?: (onProgress?: (current: number, total: number, status: 'sending' | 'success' | 'error', propertyName?: string) => void) => Promise<void>;
   onWidthChange?: (newWidth: number) => void;
 }
 
@@ -51,13 +34,9 @@ export const KanbanColumn = ({
   maxWidth = 500,
   isCompact = false,
   isMobile = false,
-  isAdmin = false, 
-  onResendWebhook, 
-  onBulkResendWebhooks,
-  onWidthChange 
+  isAdmin = false,
+  onWidthChange
 }: KanbanColumnProps) => {
-  const [isBulkSending, setIsBulkSending] = useState(false);
-  const [bulkProgress, setBulkProgress] = useState<BulkSendProgress | null>(null);
   const [isResizing, setIsResizing] = useState(false);
   const resizeRef = useRef<{ startX: number; startWidth: number } | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -73,28 +52,6 @@ export const KanbanColumn = ({
     estimateSize: () => isCompact ? 80 : 120, // Estimated card height
     overscan: 5, // Render 5 extra items above/below viewport
   });
-
-  const handleBulkResend = async () => {
-    if (!onBulkResendWebhooks) return;
-    
-    const confirmed = window.confirm(
-      `Are you sure you want to resend webhooks for ${replies.length} assigned leads?\n\nWebhooks will be sent one by one with a 3-second delay between each.`
-    );
-    if (!confirmed) return;
-
-    setIsBulkSending(true);
-    setBulkProgress(null);
-    
-    try {
-      await onBulkResendWebhooks((current, total, status, propertyName) => {
-        setBulkProgress({ current, total, status, propertyName });
-      });
-    } finally {
-      setIsBulkSending(false);
-      // Keep progress visible for 2 seconds after completion
-      setTimeout(() => setBulkProgress(null), 2000);
-    }
-  };
 
   const handleResizeStart = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -134,68 +91,11 @@ export const KanbanColumn = ({
       <div className={`border-b flex items-center justify-between ${isMobile ? 'p-2' : 'p-4'}`}>
         <h3 className={`font-semibold truncate ${isMobile ? 'text-xs' : 'text-sm'}`}>{title}</h3>
         <div className="flex items-center gap-1 md:gap-2">
-          {isAdmin && onBulkResendWebhooks && replies.length > 0 && !isMobile && (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleBulkResend}
-                    disabled={isBulkSending}
-                    className="h-6 px-2 text-xs text-purple-600 hover:text-purple-700 hover:bg-purple-100"
-                  >
-                    {isBulkSending ? (
-                      <>
-                        <Loader2 className="h-3 w-3 animate-spin mr-1" />
-                        {bulkProgress ? `${bulkProgress.current}/${bulkProgress.total}` : 'Sending...'}
-                      </>
-                    ) : (
-                      <>
-                        <Send className="h-3 w-3 mr-1" />
-                        Send All
-                      </>
-                    )}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Resend webhooks for all {replies.length} visible leads (3s delay between each)</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
           <Badge variant="secondary" className={isMobile ? 'text-[10px] px-1.5 py-0' : ''}>{replies.length}</Badge>
         </div>
       </div>
 
-      {/* Bulk send progress indicator */}
-      {bulkProgress && (
-        <div className="px-3 py-2 border-b bg-muted/50">
-          <div className="flex items-center gap-2 mb-1">
-            {bulkProgress.status === 'sending' && (
-              <Loader2 className="h-3 w-3 animate-spin text-purple-600" />
-            )}
-            {bulkProgress.status === 'success' && (
-              <CheckCircle2 className="h-3 w-3 text-green-600" />
-            )}
-            {bulkProgress.status === 'error' && (
-              <XCircle className="h-3 w-3 text-red-600" />
-            )}
-            <span className="text-xs text-muted-foreground truncate flex-1">
-              {bulkProgress.propertyName}
-            </span>
-            <span className="text-xs font-medium">
-              {bulkProgress.current}/{bulkProgress.total}
-            </span>
-          </div>
-          <Progress 
-            value={(bulkProgress.current / bulkProgress.total) * 100} 
-            className="h-1"
-          />
-        </div>
-      )}
-
-      <div 
+      <div
         ref={scrollContainerRef} 
         className={`flex-1 overflow-auto ${isMobile ? 'p-1' : 'p-2'}`}
         style={{ contain: 'strict' }}
@@ -230,7 +130,6 @@ export const KanbanColumn = ({
                     userId={userId}
                     isCompact={isCompact || isMobile}
                     isAdmin={isAdmin}
-                    onResendWebhook={isMobile ? undefined : onResendWebhook}
                   />
                 </div>
               );

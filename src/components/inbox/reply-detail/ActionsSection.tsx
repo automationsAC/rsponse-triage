@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -12,12 +11,10 @@ import {
   Ban,
   Check,
   Star,
-  Send,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Reply } from "@/hooks/useInboxData";
-import { useQueryClient } from "@tanstack/react-query";
 
 interface ActionsSectionProps {
   reply: Reply;
@@ -26,7 +23,6 @@ interface ActionsSectionProps {
   hasBookingUrl: boolean;
   actionsDisabled: boolean;
   hubspotData: { dealId?: string; contactId?: string; portalId?: string } | null;
-  isAdmin: boolean;
   markPropertyAsLive: {
     mutate: (propertyName: string) => void;
     isPending: boolean;
@@ -48,7 +44,6 @@ export function ActionsSection({
   hasBookingUrl,
   actionsDisabled,
   hubspotData,
-  isAdmin,
   markPropertyAsLive,
   onHandleThis,
   onHandleThisTopProperty,
@@ -59,9 +54,6 @@ export function ActionsSection({
   onBlocklist,
   onRefreshData,
 }: ActionsSectionProps) {
-  const [isResending, setIsResending] = useState(false);
-  const queryClient = useQueryClient();
-
   const handleMarkAutoresponder = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -92,29 +84,6 @@ export function ActionsSection({
     } catch (error) {
       toast.error("Error updating status");
       console.error("Error marking as autoresponder:", error);
-    }
-  };
-
-  const handleResendWebhook = async () => {
-    setIsResending(true);
-    try {
-      const session = await supabase.auth.getSession();
-      const { data, error } = await supabase.functions.invoke('resend-single-webhook', {
-        body: { replyId: reply.id },
-        headers: {
-          Authorization: `Bearer ${session.data.session?.access_token}`,
-        },
-      });
-      
-      if (error) throw error;
-      
-      toast.success('Webhook resent successfully to Lead Flow');
-      queryClient.invalidateQueries({ queryKey: ['replies'] });
-    } catch (error) {
-      console.error('Error resending webhook:', error);
-      toast.error('Failed to resend webhook');
-    } finally {
-      setIsResending(false);
     }
   };
 
@@ -309,26 +278,6 @@ export function ActionsSection({
                 <Check className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
               )}
               <span className="truncate">Already on Aloha</span>
-            </Button>
-          )}
-          
-          {isAdmin && reply.status === 'sent_to_sales' && (
-            <Button 
-              type="button"
-              variant="outline"
-              className="h-10 sm:h-11 text-xs sm:text-sm bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-700 hover:text-amber-800"
-              onClick={(e) => {
-                e.preventDefault();
-                handleResendWebhook();
-              }}
-              disabled={isResending}
-            >
-              {isResending ? (
-                <Loader2 className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
-              ) : (
-                <Send className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              )}
-              <span className="truncate">Resend to Sales (Admin)</span>
             </Button>
           )}
           

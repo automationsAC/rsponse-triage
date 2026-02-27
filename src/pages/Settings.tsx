@@ -644,8 +644,8 @@ const Settings = () => {
                               {result.error && (
                                 <div className="text-red-600 mt-1">{result.error}</div>
                               )}
-                              {result.success && result.webhookSent && (
-                                <div className="text-green-600 mt-1">✓ Webhook sent successfully</div>
+                              {result.success && result.crmSynced && (
+                                <div className="text-green-600 mt-1">✓ Synced to CRM successfully</div>
                               )}
                             </div>
                           ))}

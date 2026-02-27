@@ -91,7 +91,7 @@ export function ReplyDetailPanel({
   
   const queryClient = useQueryClient();
   
-  // Check if booking URL is available (needed for webhook to work)
+  // Check if booking URL is available (needed for CRM sync)
   const hasBookingUrl = !!(
     enrichedReply?.instantly_data?.enriched?.booking_url ||
     enrichedReply?.instantly_data?.enriched?.booking_id
@@ -976,7 +976,6 @@ export function ReplyDetailPanel({
           hasBookingUrl={hasBookingUrl}
           actionsDisabled={actionsDisabled}
           hubspotData={hubspotData}
-          isAdmin={isAdmin}
           markPropertyAsLive={markPropertyAsLive}
           onHandleThis={onHandleThis}
           onHandleThisTopProperty={onHandleThisTopProperty}

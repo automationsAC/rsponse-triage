@@ -33,12 +33,7 @@ import type { User, Session } from "@supabase/supabase-js";
 import notificationSound from "@/assets/notification-sound.mp3";
 import eagleNotificationSound from "@/assets/eagle-notification.mp3";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { getCountryCodeNormalized, isValidCountryValue, getCountryName } from "@/lib/countryMapping";
-
 type SyncErrorType = 'network' | 'extension_blocked' | 'timeout' | 'server' | 'unknown' | null;
-
-// Valid countries supported by the webhook service
-const VALID_WEBHOOK_COUNTRIES = ['AT', 'HR', 'DE', 'IT', 'PL', 'ES', 'FR', 'NL', 'BE', 'CH', 'PT', 'CZ', 'SI', 'HU', 'SK', 'GR'];
 
 // Use Reply type from useInboxData hook
 
@@ -388,11 +383,9 @@ const Inbox = () => {
             }
           }
 
-          // Warn if webhook was skipped due to country
-          if (data?.webhookError && data.webhookError.includes('Country not supported')) {
-            toast.warning(`${isTopProperty ? 'Top property' : 'Reply'} assigned but webhook skipped - country not set.`, { duration: 5000 });
-          } else if (data?.webhookError) {
-            toast.warning(`${isTopProperty ? 'Top property' : 'Reply'} assigned but webhook delivery may have issues`, { duration: 5000 });
+          // Warn if CRM sync had issues
+          if (data?.crmError) {
+            toast.warning(`${isTopProperty ? 'Top property' : 'Reply'} assigned but CRM sync may have issues`, { duration: 5000 });
           }
 
           // Forward email to user's email address
@@ -440,7 +433,7 @@ const Inbox = () => {
     try {
       toast.promise(
         (async () => {
-          // Call handle-reply to update status and send webhook atomically
+          // Call handle-reply to update status and sync to CRM atomically
           const session = await supabase.auth.getSession();
           const { data, error } = await supabase.functions.invoke('handle-reply', {
             body: { replyId: selectedReply.id, actionType: 'sent_to_sales', isTopProperty: false },
@@ -451,11 +444,9 @@ const Inbox = () => {
           
           if (error) throw error;
 
-          // Warn if webhook was skipped due to country
-          if (data?.webhookError && data.webhookError.includes('Country not supported')) {
-            toast.warning('Reply sent to sales but webhook skipped - country not set. Please set country in Handled Leads.', { duration: 5000 });
-          } else if (data?.webhookError) {
-            toast.warning('Reply sent to sales but webhook delivery may have issues', { duration: 5000 });
+          // Warn if CRM sync had issues
+          if (data?.crmError) {
+            toast.warning('Reply sent to sales but CRM sync may have issues', { duration: 5000 });
           }
 
           await refetch();
@@ -477,7 +468,7 @@ const Inbox = () => {
     try {
       toast.promise(
         (async () => {
-          // Call handle-reply to update status, mark as top property, and send webhook atomically
+          // Call handle-reply to update status, mark as top property, and sync to CRM atomically
           const session = await supabase.auth.getSession();
           const { data, error } = await supabase.functions.invoke('handle-reply', {
             body: { replyId: selectedReply.id, actionType: 'sent_to_sales', isTopProperty: true },
@@ -498,11 +489,9 @@ const Inbox = () => {
             console.error('Error updating handled_leads:', updateError);
           }
 
-          // Warn if webhook was skipped due to country
-          if (data?.webhookError && data.webhookError.includes('Country not supported')) {
-            toast.warning('Top property sent to sales but webhook skipped - country not set. Please set country in Handled Leads.', { duration: 5000 });
-          } else if (data?.webhookError) {
-            toast.warning('Top property sent to sales but webhook delivery may have issues', { duration: 5000 });
+          // Warn if CRM sync had issues
+          if (data?.crmError) {
+            toast.warning('Top property sent to sales but CRM sync may have issues', { duration: 5000 });
           }
 
           await refetch();
